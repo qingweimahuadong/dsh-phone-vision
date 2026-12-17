@@ -9,7 +9,7 @@ whenToUse: 用户要求通过镜像窗口操作已连接的安卓手机（本机
 ## 适用范围与红线
 
 - 只操作用户明确交给自己使用的手机和账号。
-- **用户已常设授权免费额度轮换**：在自己的已登录 App 账号及应用条款允许的范围内，使用 DeepSeek、豆包等 App 现有的免费额度；某家额度用完可换下一家，用户不需要每次重述目的。不要多开账号、绕过限额/付费墙或替用户接受登录与验证码；这不是无限 API。具体流程见 `references/free-ai-apps.md`。
+- **用户已常设授权免费额度轮换**：在自己的已登录 App 账号及应用条款允许的范围内，使用 DeepSeek、豆包、千问、Kimi、MiniMax、智谱清言现有免费额度；他在主空间和小米双开 XSpace 自行登录了两套账号（2026-12-17 ADB 核对：除 DeepSeek 外上述五家均双开）。某账号额度用完可换另一个已登录实例或下一家，不必每次重述目的。不要自行注册新账号、绕过限额/付费墙或替用户接受登录与验证码；这不是无限 API。流程见 `references/free-ai-apps.md`，任务分工见 `references/free-ai-routing.md`。
 - 视觉模式的操作路径是：**CUA 截图 → 判断界面 → 通过 scrcpy 窗口点击、拖动、按键 → 再截图确认**。默认不抓 `uiautomator` XML，也不直接用 `adb shell input`；ADB 只负责传输、状态检查，以及启动 scrcpy。
 - **任何 `cua` 调用之前先加载并遵守 `computer-use` skill。** 密码、验证码、登录和系统安全授权提示由用户本人处理，不索要、不代替输入。
 - 这套方式不是反检测或免封号方案。应用仍可能发现 USB 调试、scrcpy 或输入注入；不要帮助伪装设备、绕过风控或反自动化检测。若应用规则禁止自动化操作，就不要用它。
@@ -116,7 +116,8 @@ whenToUse: 用户要求通过镜像窗口操作已连接的安卓手机（本机
 用户的目的很明确：**用自己已登录账号的现有免费额度，用完一家就换下一家，不要求每次再解释；这不是无限 API，也不是绕过限额。** 遇到登录、协议、验证码、限流/额度耗尽或付费提示，停下请用户处理或换下一家，不尝试绕过。
 
 - 2026-12-17 已登录并实测：DeepSeek App（`com.deepseek.chat`）能做中文文字问答；豆包（`com.larus.nova`，16.2.0）能在「AI 创作 → 图片生成」生成竖版图片并保存相册。
-- 详细入口、坐标、输入粘贴、保存/拉回、清理回收站和未覆盖范围见 [`references/free-ai-apps.md`](references/free-ai-apps.md)。执行免费 AI App 任务前先读它，不需要用户再重复“白嫖额度”的背景说明。
+- 用户后来又安装并双开千问（`com.aliyun.tongyi`）、Kimi（`com.moonshot.kimichat`）、MiniMax（`com.xproducer.yingshiai`）、智谱清言（`com.zhipuai.qingyan`）；双开空间里没有 DeepSeek。新四家尚未由 CUA 实测界面，首次用先观察截图确认。
+- 详细入口、坐标、输入粘贴、保存/拉回、清理回收站和未覆盖范围见 [`references/free-ai-apps.md`](references/free-ai-apps.md)；模型强弱、免费档差异和任务分派默认路由见 [`references/free-ai-routing.md`](references/free-ai-routing.md)。执行前先读这两份，不需要用户再重复“白嫖额度”的背景说明。
 
 ### 恢复与退出
 
