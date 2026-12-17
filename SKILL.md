@@ -117,7 +117,7 @@ whenToUse: 用户要求通过镜像窗口操作已连接的安卓手机（本机
 
 - 2026-12-17 已登录并实测：DeepSeek App（`com.deepseek.chat`）能做中文文字问答；豆包（`com.larus.nova`，16.2.0）能在「AI 创作 → 图片生成」生成竖版图片并保存相册。
 - 用户后来又安装并双开千问（`com.aliyun.tongyi`）、Kimi（`com.moonshot.kimichat`）、MiniMax（`com.xproducer.yingshiai`）、智谱清言（`com.zhipuai.qingyan`）；双开空间里没有 DeepSeek。新四家尚未由 CUA 实测界面，首次用先观察截图确认。
-- 详细入口、坐标、输入粘贴、保存/拉回、清理回收站和未覆盖范围见 [`references/free-ai-apps.md`](references/free-ai-apps.md)；模型强弱、免费档差异和任务分派默认路由见 [`references/free-ai-routing.md`](references/free-ai-routing.md)。执行前先读这两份，不需要用户再重复“白嫖额度”的背景说明。
+- 详细入口、坐标、输入粘贴、保存/拉回、清理回收站和未覆盖范围见 [`references/free-ai-apps.md`](references/free-ai-apps.md)；免费用户当前能选到的模型与任务分工见 [`references/free-ai-routing.md`](references/free-ai-routing.md)。**路由只按免费档可用模型（如 DeepSeek 1214、Kimi K3.1 Pro 限量、Qwen3.8-Max、豆包2.1 Turbo、MiniMax M3.1 Flash、GLM-5.3-Flash）；会员/Pro/Plus 专属或活动限免的 Qwen4-Max、MiniMax M4、GLM-5.4、Seed2.2 Preview 等不能当作免费产能或评分依据。** 执行前先读这两份，不需要用户再重复“白嫖额度”的背景说明。
 
 ### 恢复与退出
 
