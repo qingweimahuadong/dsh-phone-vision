@@ -9,10 +9,11 @@
 - DSH Desktop，Windows x64
 - [scrcpy 5.1](https://github.com/Genymobile/scrcpy/releases/tag/v5.1)，内含 ADB 37.0.4
 - 小米 10 Pro（`cmi`），Android 13，澎湃 OS `OS1.0.9.0.TJACNXM`
-- 手机亮屏解锁、USB 调试已授权、USB 安装和 USB 调试（安全设置）已开启
+- 初始为亮屏解锁、USB 调试已授权、USB 安装和 USB 调试（安全设置）已开启；随后用户主动关闭了锁屏密码，密码/指纹/人脸解锁均为“关闭”
 - 2026-12-17：在设置搜索框成功完成视觉定位、点击、拖动滚动、逐键输入 `usb`、清除与返回
 - 同一日实测：USB 在线时启用 `adb tcpip 5555` 和原生无线调试，`adb connect` 后拔掉 USB；`adb devices -l` 只剩 Wi-Fi 地址且镜像持续在线，CUA 点击导航往返三次成功
-- 无线延迟样本：`adb shell echo` 往返中位数约 64 ms；从 CUA 点击调用到看到页面变化约 0.8–1.0 s（含 CUA 自身约 0.65 s 调用耗时）
+- 无线延迟样本：`adb shell echo` 往返中位数约 64 ms；`holdMs: 80` 时从 CUA 点击调用到看到页面变化约 0.77–0.97 s（含 CUA 约 0.65 s 调用耗时）；把 `holdMs` 降到 10 后，点击调用典型耗时约 0.46–0.47 s，6/6 生效
+- 无密码锁屏下实测：`input keyevent KEYCODE_WAKEUP; sleep 0.4; wm dismiss-keyguard` 可把 `mWakefulness=Dozing`、`isKeyguardShowing=true` 的状态恢复为 `Awake` 并进入原页面，没有读取或输入任何密码
 
 ## 它固定了什么
 
@@ -20,7 +21,7 @@
 - 后台启动镜像的参数，以及约 434×975 的窗口尺寸
 - 无线连接和重连：`adb start-server`、`adb mdns services` 发现地址、`adb connect`、再用 Wi-Fi 地址作为 scrcpy 的 `-s`；不写死 IP/端口
 - 先 `getScreenshot()` 判断、再 `click()` / `drag()` / 逐键 `pressKey()`、再截图的视觉循环
-- 已知坑：窗口级输入需要镜像在前台且真实鼠标指针停在窗口内；`win.typeText()` 和 `win.scroll()` 当时没有生效，分别改用逐键 `pressKey()` 和 `drag()`
+- 已知坑：真实鼠标指针要停在镜像窗口内（窗口在前台更稳妥）；`win.typeText()` 和 `win.scroll()` 当时没有生效，分别改用逐键 `pressKey()` 和 `drag()`；`holdMs` 更短（10–20 ms）可明显降低点击调用开销
 - 安全边界：用户本人处理密码/验证码和权限提示；不伪装身份或规避风控
 
 完整操作说明见 [SKILL.md](SKILL.md)。
