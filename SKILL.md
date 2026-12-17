@@ -63,21 +63,23 @@ whenToUse: 用户要求通过镜像窗口操作已连接的安卓手机（本机
 
    手机界面不会出现在 scrcpy 窗口的辅助功能树里；窗口树通常只有标题栏和最小化/最大化/关闭按钮。**手机内容只能从截图看。**
 
-3. 如果镜像不存在，在后台启动，不要重复启动第二个。`-s` 填当前在线地址（Wi-Fi 为 `IP:端口`，USB 为序列号）：
+3. 如果镜像不存在，在后台启动，不要重复启动第二个。`-s` 填当前在线地址（Wi-Fi 为 `IP:端口`，USB 为序列号）。下面是 2026-12-17 晚间实测通过的轻量配置：
 
    ```powershell
-   & 'D:\dshworkpatition\tools\android\scrcpy-win64-v5.1\scrcpy.exe' -s <当前在线IP:端口> --no-audio --window-title 'Mi 10 Pro (DSH)' --window-width=432 --window-height=936 --max-fps=30
+   & 'D:\dshworkpatition\tools\android\scrcpy-win64-v5.1\scrcpy.exe' -s <当前在线IP:端口> --no-audio --video-buffer=0 --max-size=720 --video-bit-rate=4M --max-fps=30 --window-title 'Mi 10 Pro (DSH)' --window-width=432 --window-height=936
    ```
 
    在 DSH 里用 `pwsh` 的 `run_in_background: true` 运行并保留任务 id。**Wi-Fi 启动时，同一个后台命令里先 `adb start-server` / `adb connect <地址>`，再启动 scrcpy**；DSH 的前台 shell 退出后其 adb daemon 可能被清理，导致 TCP 连接丢失。该窗口约 434×975（含 Windows 标题栏），坐标直接用 CUA 截图里的像素。
 
-   Wi-Fi 延迟参考（2026-12-17 实测，小样本，不代表高帧率游戏）：`adb shell echo ok` 的 12 次往返中位数约 64 ms；`holdMs: 80` 时从发出 CUA 点击调用到首次看到画面变化约 0.77–0.97 s，其中 CUA 调用本身约 0.63–0.66 s，帧轮询间隔约 150 ms。`holdMs: 10` 的 6 次点击调用典型耗时约 0.46–0.47 s（有一次冷调用 0.17 s），点击都生效；可见变化约在发出调用后 0.60–0.94 s。日常点按、阅读导航可接受；不要宣称适合节奏游戏或精密拖拽。
+   这套 720p / 4 Mbps 配置的截图文字仍清楚可读，并且已实际点击成功。`--video-bit-rate` 是画质/带宽上限，不是延迟旋钮；4 Mbps ≈ 0.5 MB/s，数值更高主要让细节和运动画面更清楚，不会必然降低延迟，网络拥塞时还可能更差。当前 780 Mbps 的 Wi-Fi 链路带宽足够；若将来小字难辨认，可把 `--max-size` 提到 960 或去掉它并恢复默认 8 Mbps，不要只为降延迟加码率。实测降低分辨率/码率没有看到明确的额外延迟收益。
+
+   Wi-Fi 延迟参考（2026-12-17 实测，小样本，不代表高帧率游戏）：`adb shell echo ok` 的 12 次往返中位数约 64 ms。`holdMs: 80` 时从发出 CUA 点击调用到首次看到画面变化约 0.77–0.97 s，其中 CUA 调用本身约 0.63–0.66 s，帧轮询间隔约 150 ms。`holdMs: 10` 后，全分辨率时 6 次点击调用典型约 0.46–0.47 s，可见变化约 0.60–0.94 s；换成 720p / 4 Mbps / 原生 TLS 时，6 次点击调用中位约 0.49 s，可见变化约 0.65–0.86 s。两组范围重叠，没有可靠的额外提速，主要耗时仍是 CUA 调用。日常点按、阅读导航可接受；不要宣称适合节奏游戏或精密拖拽。
 
 ## 第二步：让窗口真正接收输入
 
-2026-12-17 实测，当前 DSH 的 `cua.getCapabilities()` 返回 `systemInput: false`，`keyboard: ['window']`。**真实鼠标指针停在镜像窗口内**是让窗口级输入生效的关键；最稳妥的是同时把镜像窗口置前。实测中：指针在窗口外、窗口虽前台也不生效；指针在窗口内、即使 Windows 前台暂时是 DSH 时，窗口点击也能生效。发送调用返回 `dispatched: true` 不等于手机收到。
+2026-12-17 实测，当前 DSH 的 `cua.getCapabilities()` 返回 `systemInput: false`，`keyboard: ['window']`。**真实鼠标指针停在镜像窗口的手机画面区域内（标题栏下方，不只是标题栏）**是让窗口级输入生效的关键；最稳妥的是同时把镜像窗口置前。实测中：指针在窗口外或在标题栏时不生效；指针在手机内容区域时点击生效。发送调用返回 `dispatched: true` 不等于手机收到。
 
-开始操作前先对用户说一句：“请把鼠标指针移进 `Mi 10 Pro (DSH)` 窗口里；如果输入不生效，请点一下它的标题栏让它在前台。” 用户确认后再重读截图。不要用 PowerShell、Win32 消息或 SendKeys 自己移动真实指针或抢前台。如果 `cua` 报 `FOREGROUND_REQUIRED`、`FOREGROUND_DENIED`，请用户点标题栏；如果没效果，问用户是否把指针移出了窗口。
+开始操作前先对用户说一句：“请把鼠标指针移到 `Mi 10 Pro (DSH)` 窗口里面的手机画面上（不是标题栏），停在文字或空白处都可以；如果输入不生效，请点一下窗口标题栏让它在前台，再把指针移回画面里。” 用户确认后再重读截图。不要用 PowerShell、Win32 消息或 SendKeys 自己移动真实指针或抢前台。如果 `cua` 报 `FOREGROUND_REQUIRED`、`FOREGROUND_DENIED`，请用户点标题栏；如果没效果，问用户是否把指针移出了窗口或停在标题栏。
 
 ## 自动唤醒（仅在无安全锁屏时）
 
@@ -132,3 +134,4 @@ whenToUse: 用户要求通过镜像窗口操作已连接的安卓手机（本机
 - 已确认视觉读取、点击、拖动、英文字母逐键输入可用；中文输入及大段文本注入未验证。
 - 同日拔掉 USB 后：`adb devices -l` 仅余 Wi-Fi 的 IP:端口，`dumpsys battery` 显示 `USB powered: false`；新的 scrcpy 进程继续出图，CUA 点击设置项/返回均成功三次。无线下 `drag` 的滑动效果尚未单独复测，USB 下已验证。
 - 用户关闭密码后：从 `mWakefulness=Dozing` 用 `KEYCODE_WAKEUP` + `wm dismiss-keyguard` 恢复到 `mWakefulness=Awake`、`isKeyguardShowing=false`，截图显示进入“指纹、面部与密码”页面且三种解锁方式均为“关闭”。没有输入、猜测或读取任何密码。
+- 同日 720p / 4 Mbps / 原生 TLS 配置：重启后指针曾在标题栏而点击无效；把指针移到手机内容区域后，主屏“系统工具”文件夹成功打开/关闭 3 个循环，6/6 点击生效，截图中文清晰可读。与高分辨率配置相比未观察到明确延迟收益；`holdMs: 10` 比 `holdMs: 80` 明显降低了 CUA 调用耗时。
