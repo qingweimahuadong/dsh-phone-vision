@@ -43,7 +43,9 @@ Copy-Item .\SKILL.md (Join-Path $dst 'SKILL.md')
 
 > 用 phone-vision 操作手机：打开设置看一下 WLAN 状态。优先镜像窗口截图和界面操作；遇到登录、支付、删除或发消息先问我。
 
-如果用户已登录手机上的免费 AI App，也可以直接说“用 phone-vision 让豆包生成… / 让 DeepSeek 帮我想…”：技能里已记下用户的常设目的（合法消费各 App 现有免费额度，用完一家换一家）以及已验证的 DeepSeek 文字、豆包图片生成流程，见 [references/free-ai-apps.md](references/free-ai-apps.md)。
+如果用户已登录手机上的免费 AI App，也可以直接说“用 phone-vision 让豆包生成… / 让 Kimi 帮我读长文…”：技能里已记下用户的常设目的（合法消费各 App 现有免费额度，用完一家或一个实例换下一家）以及已验证的 DeepSeek 文字、豆包图片生成流程，见 [references/free-ai-apps.md](references/free-ai-apps.md)。
+
+2026-12-17 的 App 清单、双开核对（主空间/XSpace）、各 App 免费档模型的能力边界与“什么活交给哪家”的默认路由见 [references/free-ai-routing.md](references/free-ai-routing.md)。
 
 SKILL.md 记录了本机路径和实测参数；换电脑或换手机时，按其中的环境说明修改工作区工具路径，并用 `adb devices -l` 核对设备。scrcpy 本体不包含在本仓库中，需从官方 Release 获取。
 
