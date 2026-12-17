@@ -12,6 +12,7 @@
 - 初始为亮屏解锁、USB 调试已授权、USB 安装和 USB 调试（安全设置）已开启；随后用户主动关闭了锁屏密码，密码/指纹/人脸解锁均为“关闭”
 - 2026-12-17：在设置搜索框成功完成视觉定位、点击、拖动滚动、逐键输入 `usb`、清除与返回
 - 同一日实测：USB 在线时启用 `adb tcpip 5555` 和原生无线调试，`adb connect` 后拔掉 USB；`adb devices -l` 只剩 Wi-Fi 地址且镜像持续在线，CUA 点击导航往返三次成功
+- 免费 App 实测：通过 DeepSeek App 用中文提示词获得 36 字三句回答；通过豆包「AI 创作 → 图片生成」生成 1664×2496 插画、保存到手机相册并拉回电脑。实验图已清理
 - 无线延迟样本：`adb shell echo` 往返中位数约 64 ms；`holdMs: 80` 时从 CUA 点击调用到看到页面变化约 0.77–0.97 s（含 CUA 约 0.65 s 调用耗时）；把 `holdMs` 降到 10 后，点击调用典型耗时约 0.46–0.47 s，6/6 生效
 - 无密码锁屏下实测：`input keyevent KEYCODE_WAKEUP; sleep 0.4; wm dismiss-keyguard` 可把 `mWakefulness=Dozing`、`isKeyguardShowing=true` 的状态恢复为 `Awake` 并进入原页面，没有读取或输入任何密码
 - 轻量镜像试验：`--max-size=720 --video-bit-rate=4M --video-buffer=0 --max-fps=30 --no-audio`，原生无线调试 TLS 端点；截图中文仍清楚可读，6/6 点击成功，但延迟与全分辨率组范围重叠，没有测到明确收益。码率主要影响画质和带宽占用，不等同于延迟
@@ -41,6 +42,8 @@ Copy-Item .\SKILL.md (Join-Path $dst 'SKILL.md')
 然后重新打开会话，直接说：
 
 > 用 phone-vision 操作手机：打开设置看一下 WLAN 状态。优先镜像窗口截图和界面操作；遇到登录、支付、删除或发消息先问我。
+
+如果用户已登录手机上的免费 AI App，也可以直接说“用 phone-vision 让豆包生成… / 让 DeepSeek 帮我想…”：技能里已记下用户的常设目的（合法消费各 App 现有免费额度，用完一家换一家）以及已验证的 DeepSeek 文字、豆包图片生成流程，见 [references/free-ai-apps.md](references/free-ai-apps.md)。
 
 SKILL.md 记录了本机路径和实测参数；换电脑或换手机时，按其中的环境说明修改工作区工具路径，并用 `adb devices -l` 核对设备。scrcpy 本体不包含在本仓库中，需从官方 Release 获取。
 
