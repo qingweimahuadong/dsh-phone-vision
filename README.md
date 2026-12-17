@@ -1,6 +1,6 @@
 # dsh-phone-vision
 
-一个给 [DeepSeek Harness (DSH)](https://github.com/deepseek-ai/dsh) 用的 `phone-vision` skill：在 Windows 上通过 **scrcpy 手机镜像窗口**，用屏幕截图观察，并在窗口内点击、拖动、逐键输入，操作已授权的安卓手机。
+一个给 DeepSeek Harness (DSH) 用的 `phone-vision` skill：在 Windows 上通过 **scrcpy 手机镜像窗口**，用屏幕截图观察，并在窗口内点击、拖动、逐键输入，操作已授权的安卓手机。
 
 它不是隐藏自动化或免封号方案。底层是 scrcpy + ADB + USB 调试，应用仍可能检测到调试状态或注入输入；也不能绕过锁屏密码、支付验证、DRM 或防截屏应用。
 
