@@ -25,6 +25,7 @@
 - 先 `getScreenshot()` 判断、再 `click()` / `drag()` / 逐键 `pressKey()`、再截图的视觉循环
 - 已知坑：真实鼠标指针要停在镜像窗口的**手机画面区域**（标题栏下方，不只是标题栏），窗口在前台更稳妥；`win.typeText()` 和 `win.scroll()` 当时没有生效，分别改用逐键 `pressKey()` 和 `drag()`；`holdMs` 更短（10–20 ms）可明显降低点击调用开销
 - 安全边界：用户本人处理密码/验证码和权限提示；不伪装身份或规避风控
+- **只对自有 App 的自动化例外**：咱们自己做的 App（当前为 `com.bazi.paipan` / 八字排盘）可以直接用 ADB、UIAutomator、WebView/Chrome DevTools、应用内测试接口/深链、读写自有 App 本地状态等方式操作和核对；DeepSeek、豆包、微信等第三方 App 仍走 CUA 视觉路径，不抓 UIAutomator 控件、不直接 `adb shell input`。破坏性操作仍按用户当次授权与 `computer-use` 的确认规则
 
 完整操作说明见 [SKILL.md](SKILL.md)。
 
@@ -54,6 +55,15 @@ SKILL.md 记录了本机路径和实测参数；换电脑或换手机时，按�
 在同一 Wi-Fi 下，手机可通过开发者选项里的“无线调试”/ ADB TCP 被电脑连接。本机实测可只用 Wi-Fi 完成截图和点击，不需要 USB 线连着。每次重连先看 `adb mdns services` 和 `adb devices -l`，IP 或端口变化就重新 `adb connect`。
 
 ADB 无线端口对你所在的局域网开放。只在自己的受信任 Wi-Fi 使用，不要做公网端口转发，不要把 IP、序列号、配对码或密码写进公开仓库。不要用它绕过锁屏、支付验证或风控。
+
+## 版本与兼容性
+
+当前 **v1.1.0（2026-12-19）**，在 DSH Desktop **0.3.0-rc.4** 上复核。
+
+- 本版同步了 2026-12-18 的自有 App 自动化例外与 WebView DevTools 实操说明；只放宽咱们自己的 `com.bazi.paipan`，不适用于第三方 App。
+- DSH 0.3.0-rc.4 只调整 Bash 工具省略 `description` 时的执行与终端卡片显示，不影响本技能的 CUA → scrcpy 窗口路径，操作步骤没变。
+- 仍先加载并遵守 DSH 内置的 `computer-use` skill，再调用任何 `cua` 方法。当前 DSH 已内置并启用 Computer Use，不再需要另装旧的 CUA 可选包。
+- 本次是文档同步与兼容性核对，未重新执行真机点击回归；具体实测日期与范围见 `SKILL.md`。
 
 ## 许可证
 

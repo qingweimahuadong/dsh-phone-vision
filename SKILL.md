@@ -11,6 +11,8 @@ whenToUse: 用户要求通过镜像窗口操作已连接的安卓手机（本机
 - 只操作用户明确交给自己使用的手机和账号。
 - **用户已常设授权免费额度轮换**：在自己的已登录 App 账号及应用条款允许的范围内，使用 DeepSeek、豆包、千问、Kimi、MiniMax、智谱清言现有免费额度；他在主空间和小米双开 XSpace 自行登录了两套账号（2026-12-17 ADB 核对：除 DeepSeek 外上述五家均双开）。某账号额度用完可换另一个已登录实例或下一家，不必每次重述目的。不要自行注册新账号、绕过限额/付费墙或替用户接受登录与验证码；这不是无限 API。流程见 `references/free-ai-apps.md`，任务分工见 `references/free-ai-routing.md`。
 - 视觉模式的操作路径是：**CUA 截图 → 判断界面 → 通过 scrcpy 窗口点击、拖动、按键 → 再截图确认**。默认不抓 `uiautomator` XML，也不直接用 `adb shell input`；ADB 只负责传输、状态检查，以及启动 scrcpy。
+- **自有软件例外（用户 2026-12-18 明确补充）**：**只限咱们自己做的 App**（当前为 `com.bazi.paipan` / 八字排盘），不需要像操作第三方 App 那样假装真人逐个点击/输入；可以直接用 ADB、UIAutomator、WebView/Chrome DevTools、应用内测试接口/深链、直接读写自有 App 的本地数据/状态等自动化方式安装、启动、填写、点击、截图和核对。这个放宽**不适用于** DeepSeek/豆包/微信等第三方 App——第三方仍按上面的 CUA 视觉路径，不抓 UIAutomator、不直接 adb input。自有 App 的破坏性操作（清数据、删除记录等）仍按用户当次任务授权与 computer-use 的确认规则。
+- 自有 App 实操（2026-12-18 验证）：Debug WebView 已开；`adb forward tcp:9222 localabstract:webview_devtools_remote_<pid>` 后用 `D:\dshworkpatition\tools\phone-cdp-eval.mjs` 走 `Runtime.evaluate` 读写 DOM/点按钮/读文本；手机截图用 `adb shell screencap -p /sdcard/x.png` + `adb pull`（不要用 PowerShell `>` 重定向，会坏 PNG）。第三方 App 不这样做。
 - **任何 `cua` 调用之前先加载并遵守 `computer-use` skill。** 密码、验证码、登录和系统安全授权提示由用户本人处理，不索要、不代替输入。
 - 这套方式不是反检测或免封号方案。应用仍可能发现 USB 调试、scrcpy 或输入注入；不要帮助伪装设备、绕过风控或反自动化检测。若应用规则禁止自动化操作，就不要用它。
 - 不绕过锁屏、银行/支付验证、DRM、防截屏页面，也不做 Root 或解锁 Bootloader。不要用脚本伪造系统级鼠标键盘输入；以 `cua.getCapabilities()` 的报告为准。
@@ -145,3 +147,9 @@ whenToUse: 用户要求通过镜像窗口操作已连接的安卓手机（本机
 - 同日拔掉 USB 后：`adb devices -l` 仅余 Wi-Fi 的 IP:端口，`dumpsys battery` 显示 `USB powered: false`；新的 scrcpy 进程继续出图，CUA 点击设置项/返回均成功三次。无线下 `drag` 的滑动效果尚未单独复测，USB 下已验证。
 - 用户关闭密码后：从 `mWakefulness=Dozing` 用 `KEYCODE_WAKEUP` + `wm dismiss-keyguard` 恢复到 `mWakefulness=Awake`、`isKeyguardShowing=false`，截图显示进入“指纹、面部与密码”页面且三种解锁方式均为“关闭”。没有输入、猜测或读取任何密码。
 - 同日 720p / 4 Mbps / 原生 TLS 配置：重启后指针曾在标题栏而点击无效；把指针移到手机内容区域后，主屏“系统工具”文件夹成功打开/关闭 3 个循环，6/6 点击生效，截图中文清晰可读。与高分辨率配置相比未观察到明确延迟收益；`holdMs: 10` 比 `holdMs: 80` 明显降低了 CUA 调用耗时。
+
+## 版本与 DSH 兼容性
+
+- 当前发布：**v1.1.0（2026-12-19）**，在 DSH Desktop **0.3.0-rc.4** 上复核。该版本把 2026-12-18 用户补充的“自有 App 可走 ADB / WebView DevTools 等自动化；第三方 App 仍走 CUA 视觉路径”同步进公开技能，并整理版本说明。
+- DSH 0.3.0-rc.4 只调整 Bash 工具省略 `description` 时的执行和终端卡片显示，不涉及本技能的 CUA → scrcpy 窗口操作路径，无需改操作步骤。当前 DSH 的 Computer Use 为内置能力；**仍然先加载并遵守内置 `computer-use` skill，再进行任何 `cua` 调用**。
+- 本次是兼容性核对与文档同步，没有重新做真机点击回归；下方“本次验证记录”保留的是 2026-12-17～18 的原实测条件，首次在新环境使用仍先看截图、检查输入是否生效。
